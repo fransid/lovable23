@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fransid — Exercice de français 5ème avancé</title>
+<style>
+  :root{
+    --vert-clair:#c8f0d2;
+    --vert-clair-2:#a8e6b8;
+    --bleu-marine:#0b1f4d;
+    --bleu-marine-2:#16306b;
+    --or:#f4c95d;
+    --vert-bon:#1f8a3a;
+    --rouge-faux:#c0392b;
+    --blanc:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Georgia,"Times New Roman",serif;
+    background: linear-gradient(135deg,var(--vert-clair) 0%, var(--vert-clair-2) 50%, #e8f7ec 100%);
+    color:var(--bleu-marine);
+    min-height:100vh;
+    padding:20px;
+  }
+  header.logo-bar{
+    max-width:980px;margin:0 auto 24px;
+    background:linear-gradient(135deg,var(--bleu-marine),var(--bleu-marine-2));
+    border-radius:20px;
+    padding:24px 28px;
+    display:flex;align-items:center;gap:20px;
+    box-shadow:0 10px 30px rgba(11,31,77,.25);
+    color:var(--blanc);
+    border:3px solid var(--or);
+  }
+  .logo-mark{
+    width:78px;height:78px;flex-shrink:0;
+    background:radial-gradient(circle at 30% 30%,var(--or),#d39a1a);
+    color:var(--bleu-marine);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Brush Script MT",cursive;
+    font-size:42px;font-weight:bold;
+    box-shadow:inset 0 -6px 12px rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.3);
+    border:3px solid #fff;
+  }
+  .logo-text h1{
+    margin:0;font-size:36px;letter-spacing:2px;
+    font-family:"Trebuchet MS",sans-serif;
+    background:linear-gradient(90deg,#fff,var(--or));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .logo-text p{margin:4px 0 0;font-size:14px;color:#dbe6ff;font-style:italic}
+  .container{
+    max-width:980px;margin:0 auto;
+    background:var(--blanc);
+    border-radius:20px;
+    padding:32px;
+    box-shadow:0 10px 30px rgba(11,31,77,.15);
+    border-top:6px solid var(--bleu-marine);
+  }
+  h2.intro{
+    margin-top:0;color:var(--bleu-marine);
+    border-bottom:2px dashed var(--vert-clair-2);padding-bottom:10px;
+  }
+  .badge{
+    display:inline-block;background:var(--bleu-marine);color:#fff;
+    padding:4px 12px;border-radius:20px;font-size:13px;margin-right:6px;
+  }
+  .question{
+    background:#f6fbff;
+    border-left:5px solid var(--bleu-marine);
+    border-radius:10px;
+    padding:16px 18px;margin:14px 0;
+    transition:background .25s;
+  }
+  .question.correct{background:#e6f8ec;border-left-color:var(--vert-bon)}
+  .question.wrong{background:#fdecea;border-left-color:var(--rouge-faux)}
+  .q-title{font-weight:bold;margin-bottom:10px}
+  .q-title .num{
+    display:inline-block;background:var(--bleu-marine);color:#fff;
+    border-radius:50%;width:28px;height:28px;line-height:28px;text-align:center;
+    margin-right:8px;font-family:sans-serif;font-size:14px;
+  }
+  .options label{
+    display:block;padding:6px 10px;border-radius:6px;cursor:pointer;
+    margin:3px 0;transition:background .15s;
+  }
+  .options label:hover{background:#eaf3ff}
+  .options input{margin-right:8px}
+  .feedback{
+    margin-top:10px;font-size:14px;padding:8px 10px;border-radius:6px;
+    display:none;
+  }
+  .feedback.ok{display:block;background:#e6f8ec;color:var(--vert-bon);border:1px solid var(--vert-bon)}
+  .feedback.ko{display:block;background:#fdecea;color:var(--rouge-faux);border:1px solid var(--rouge-faux)}
+  .actions{
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px;
+    padding-top:20px;border-top:2px dashed var(--vert-clair-2);
+  }
+  button{
+    cursor:pointer;border:none;border-radius:30px;
+    padding:12px 24px;font-size:15px;font-weight:bold;
+    font-family:inherit;transition:transform .15s, box-shadow .15s;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+  }
+  button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+  .btn-corriger{background:var(--bleu-marine);color:#fff}
+  .btn-reset{background:#888;color:#fff}
+  .btn-download{background:var(--or);color:var(--bleu-marine)}
+  .btn-correction{background:var(--vert-bon);color:#fff}
+  #score{
+    text-align:center;font-size:22px;margin-top:20px;font-weight:bold;
+    color:var(--bleu-marine);
+  }
+  .correction-box{
+    display:none;
+    margin-top:24px;background:#f0f6ff;
+    border:2px solid var(--bleu-marine);border-radius:14px;
+    padding:20px;
+  }
+  .correction-box h3{margin-top:0;color:var(--bleu-marine)}
+  .correction-item{
+    padding:10px 12px;margin:8px 0;background:#fff;border-radius:8px;
+    border-left:4px solid var(--vert-bon);
+  }
+  .correction-item .reponse{color:var(--vert-bon);font-weight:bold}
+  .correction-item .explication{color:#333;font-size:14px;margin-top:4px;font-style:italic}
+  footer{
+    text-align:center;color:var(--bleu-marine);margin-top:24px;font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="logo-bar">
+  <div class="logo-mark">F</div>
+  <div class="logo-text">
+    <h1>Fransid</h1>
+    <p>Exercice de français — Niveau 5ème avancé • par <strong>Sid KHALIFA</strong></p>
+  </div>
+</header>
+
+<main class="container">
+  <h2 class="intro">Exercice : 30 questions</h2>
+  <p>
+    <span class="badge">Fonctions &amp; natures de mots</span>
+    <span class="badge">Subjonctif</span>
+    <span class="badge">Imparfait</span>
+    <span class="badge">Passé simple</span>
+    <span class="badge">Plus-que-parfait</span>
+  </p>
+  <p>Coche la bonne réponse pour chaque question puis clique sur <em>Corriger</em>.</p>
+
+  <form id="quiz"></form>
+
+  <div id="score"></div>
+
+  <div class="actions">
+    <button type="button" class="btn-corriger" onclick="corriger()">✓ Corriger</button>
+    <button type="button" class="btn-reset" onclick="reinitialiser()">↺ Recommencer</button>
+    <button type="button" class="btn-download" onclick="telecharger()">⬇ Télécharger</button>
+    <button type="button" class="btn-correction" onclick="afficherCorrection()">📘 Corrigé avec explication</button>
+  </div>
+
+  <section class="correction-box" id="correction">
+    <h3>Corrigé détaillé avec explications</h3>
+    <div id="correction-list"></div>
+  </section>
+</main>
+
+<footer>© Fransid — Exercice conçu par Sid KHALIFA</footer>
+
+<script>
+const questions = [
+  // ---- Natures de mots (1-6)
+  {q:"Dans « Le chat dort paisiblement », quelle est la nature du mot « paisiblement » ?",
+   o:["Adjectif qualificatif","Adverbe","Nom commun","Verbe"], r:1,
+   e:"« Paisiblement » est un adverbe : il modifie le verbe « dort »."},
+  {q:"Dans « Cette belle journée s'achève », quelle est la nature de « belle » ?",
+   o:["Adverbe","Déterminant","Adjectif qualificatif","Pronom"], r:2,
+   e:"« Belle » est un adjectif qualificatif épithète du nom « journée »."},
+  {q:"Quelle est la nature du mot souligné : « Il marche vers la forêt » (vers) ?",
+   o:["Conjonction","Adverbe","Préposition","Pronom"], r:2,
+   e:"« Vers » introduit un complément : c'est une préposition."},
+  {q:"Dans « Personne n'a répondu », « personne » est :",
+   o:["Un nom commun","Un pronom indéfini","Un adjectif","Un adverbe"], r:1,
+   e:"Ici « personne » remplace un être : c'est un pronom indéfini."},
+  {q:"Dans « Quel courage tu as ! », « quel » est :",
+   o:["Pronom interrogatif","Déterminant exclamatif","Adjectif qualificatif","Adverbe"], r:1,
+   e:"« Quel » détermine le nom « courage » dans une exclamation."},
+  {q:"Nature de « rapidement » dans « Elle court rapidement » :",
+   o:["Adjectif","Adverbe","Nom","Verbe"], r:1,
+   e:"« Rapidement » modifie le verbe « court » : c'est un adverbe de manière."},
+
+  // ---- Fonctions (7-12)
+  {q:"Dans « Le chien mange un os », quelle est la fonction de « un os » ?",
+   o:["Sujet","COD","COI","Complément circonstanciel"], r:1,
+   e:"« Un os » répond à « mange quoi ? » : c'est un COD."},
+  {q:"Dans « Il parle à son frère », « à son frère » est :",
+   o:["COD","COI","Complément du nom","Sujet"], r:1,
+   e:"« Parler à quelqu'un » : « à son frère » est COI."},
+  {q:"Dans « Le livre de Paul est neuf », « de Paul » est :",
+   o:["COI","Complément du nom","Épithète","Apposition"], r:1,
+   e:"« De Paul » complète le nom « livre » : complément du nom."},
+  {q:"Dans « Demain, nous partirons en voyage », « Demain » est :",
+   o:["Sujet","COD","Complément circonstanciel de temps","Attribut"], r:2,
+   e:"« Demain » indique le moment : CC de temps."},
+  {q:"Dans « Marie semble heureuse », « heureuse » est :",
+   o:["Épithète","Attribut du sujet","COD","CC de manière"], r:1,
+   e:"Avec le verbe d'état « sembler », « heureuse » est attribut du sujet."},
+  {q:"Dans « Mon ami, Paul, est arrivé », « Paul » est :",
+   o:["Sujet","Apposition","COD","CC"], r:1,
+   e:"« Paul » est mis en apposition au GN « Mon ami »."},
+
+  // ---- Subjonctif (13-18)
+  {q:"« Il faut que tu ___ attentif. »",
+   o:["es","sois","seras","étais"], r:1,
+   e:"« Il faut que » + subjonctif présent : « que tu sois »."},
+  {q:"« Je veux qu'il ___ ses devoirs. »",
+   o:["fait","fasse","ferait","faisait"], r:1,
+   e:"« Vouloir que » + subjonctif : « qu'il fasse »."},
+  {q:"« Bien qu'il ___ malade, il est venu. »",
+   o:["est","soit","était","sera"], r:1,
+   e:"« Bien que » exige le subjonctif : « qu'il soit »."},
+  {q:"« Il faut que nous ___ tôt. »",
+   o:["partons","partions","partirons","partîmes"], r:1,
+   e:"Subjonctif présent : « que nous partions »."},
+  {q:"« Je doute qu'elle ___ la vérité. »",
+   o:["dit","dise","dira","disait"], r:1,
+   e:"« Douter que » entraîne le subjonctif : « qu'elle dise »."},
+  {q:"« Pourvu qu'il ne ___ pas demain ! »",
+   o:["pleut","pleuve","pleuvra","pleuvait"], r:1,
+   e:"« Pourvu que » + subjonctif : « qu'il pleuve »."},
+
+  // ---- Imparfait (19-22)
+  {q:"« Quand j'étais petit, je ___ souvent au parc. »",
+   o:["allai","allais","irais","sois allé"], r:1,
+   e:"Imparfait de l'indicatif (habitude dans le passé) : « j'allais »."},
+  {q:"Imparfait du verbe « finir » à la 1ʳᵉ personne du pluriel :",
+   o:["nous finissons","nous finissions","nous finîmes","nous finirions"], r:1,
+   e:"Imparfait : radical du présent + -ions → « nous finissions »."},
+  {q:"« Il ___ doucement la porte chaque matin. »",
+   o:["ouvrit","ouvre","ouvrait","aura ouvert"], r:2,
+   e:"Action habituelle dans le passé : imparfait « ouvrait »."},
+  {q:"Imparfait du verbe « être » à la 3ᵉ personne du singulier :",
+   o:["il fut","il était","il sera","il soit"], r:1,
+   e:"Imparfait du verbe être : « il était »."},
+
+  // ---- Passé simple (23-26)
+  {q:"Passé simple du verbe « venir » à la 3ᵉ personne du singulier :",
+   o:["il vint","il venait","il viendra","il vienne"], r:0,
+   e:"Passé simple irrégulier de « venir » : « il vint »."},
+  {q:"« Soudain, il ___ un grand bruit. »",
+   o:["entendait","entendit","entendra","entende"], r:1,
+   e:"Action brève et soudaine : passé simple « entendit »."},
+  {q:"Passé simple du verbe « prendre » à la 3ᵉ personne du pluriel :",
+   o:["ils prirent","ils prenaient","ils prendront","ils prennent"], r:0,
+   e:"Passé simple : « ils prirent »."},
+  {q:"« Le roi ___ sur le trône et régna longtemps. »",
+   o:["montait","monta","montera","monte"], r:1,
+   e:"Récit au passé simple : « monta »."},
+
+  // ---- Plus-que-parfait (27-30)
+  {q:"« Quand il arriva, nous ___ déjà parti(e)s. »",
+   o:["sommes","étions","étions partis","fûmes"], r:2,
+   e:"Plus-que-parfait : auxiliaire à l'imparfait + participe → « étions partis »."},
+  {q:"Plus-que-parfait de « manger » à la 1ʳᵉ personne du singulier :",
+   o:["j'ai mangé","j'avais mangé","je mangeai","je mangeais"], r:1,
+   e:"Plus-que-parfait : « j'avais mangé »."},
+  {q:"« Elle pleurait parce qu'elle ___ son chat. »",
+   o:["perdait","avait perdu","perdit","perde"], r:1,
+   e:"Action antérieure à un autre passé : plus-que-parfait « avait perdu »."},
+  {q:"Plus-que-parfait du verbe « venir » à la 3ᵉ personne du pluriel :",
+   o:["ils vinrent","ils venaient","ils étaient venus","ils seront venus"], r:2,
+   e:"Plus-que-parfait : auxiliaire être à l'imparfait + participe → « ils étaient venus »."},
+];
+
+const form = document.getElementById('quiz');
+questions.forEach((item,i)=>{
+  const div=document.createElement('div');
+  div.className='question';
+  div.id='q'+i;
+  let html=`<div class="q-title"><span class="num">${i+1}</span>${item.q}</div><div class="options">`;
+  item.o.forEach((opt,j)=>{
+    html+=`<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`;
+  });
+  html+=`</div><div class="feedback" id="f${i}"></div>`;
+  div.innerHTML=html;
+  form.appendChild(div);
+});
+
+function corriger(){
+  let score=0;
+  questions.forEach((item,i)=>{
+    const sel=document.querySelector(`input[name="q${i}"]:checked`);
+    const block=document.getElementById('q'+i);
+    const fb=document.getElementById('f'+i);
+    block.classList.remove('correct','wrong');
+    fb.className='feedback';
+    if(!sel){
+      fb.classList.add('ko');fb.textContent="Aucune réponse — Bonne réponse : "+item.o[item.r];
+      block.classList.add('wrong');
+      return;
+    }
+    if(parseInt(sel.value)===item.r){
+      score++;
+      block.classList.add('correct');
+      fb.classList.add('ok');fb.textContent="✔ Correct !";
+    }else{
+      block.classList.add('wrong');
+      fb.classList.add('ko');fb.textContent="✘ Faux. Bonne réponse : "+item.o[item.r];
+    }
+  });
+  document.getElementById('score').textContent=`Score : ${score} / ${questions.length}`;
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+function reinitialiser(){
+  form.reset();
+  questions.forEach((_,i)=>{
+    document.getElementById('q'+i).classList.remove('correct','wrong');
+    document.getElementById('f'+i).className='feedback';
+    document.getElementById('f'+i).textContent='';
+  });
+  document.getElementById('score').textContent='';
+  document.getElementById('correction').style.display='none';
+}
+
+function afficherCorrection(){
+  const box=document.getElementById('correction');
+  const list=document.getElementById('correction-list');
+  list.innerHTML='';
+  questions.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='correction-item';
+    div.innerHTML=`<div><strong>Q${i+1}.</strong> ${item.q}</div>
+      <div class="reponse">→ ${item.o[item.r]}</div>
+      <div class="explication">${item.e}</div>`;
+    list.appendChild(div);
+  });
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+function telecharger(){
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='fransid-exercice-5eme.html';
+  document.body.appendChild(a);a.click();a.remove();
+}
+</script>
+</body>
+</html>
